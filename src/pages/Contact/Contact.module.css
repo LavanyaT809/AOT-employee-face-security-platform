@@ -1,0 +1,37 @@
+.contactPage {
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: #666;
+}
+
+.card {
+  background-color: white;
+}
+
+.submitButton {
+  background-color: #007bff;
+  transition: background-color 0.3s ease;
+}
+
+.submitButton:hover {
+  background-color: #0056b3;
+}
+
+.mapCard {
+  overflow: hidden;
+}

@@ -1,0 +1,44 @@
+.homeContainer {
+  background-image: linear-gradient(rgba(23, 53, 99, 0.7), rgba(23, 53, 99, 0.7)), url('https://thumbs.dreamstime.com/b/pharmacist-making-medicines-laboratory-pharmacy-production-concept-262733869.jpg');
+  background-size: cover;
+  background-position: center;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: white;
+  overflow: hidden;
+}
+
+.heroSection {
+  background-color: transparent;
+  padding: 2rem;
+  border-radius: 10px;
+  animation: fadeIn 2s ease-in-out;
+}
+
+.learnMoreButton {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 25px;
+  margin-top: 20px;
+  display: inline-block;
+  animation: fadeIn 2s ease-in-out;
+}
+
+.learnMoreButton:hover {
+  background-color: #0056b3;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

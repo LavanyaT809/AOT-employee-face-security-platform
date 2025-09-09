@@ -1,35 +1,54 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { MantineProvider, createTheme } from '@mantine/core';
+import Home from './pages/Home/Home';
+import Dashboard from './components/Dashboard/Dashboard';
+import Contact from './pages/Contact/Contact';
+import NavBar from './components/NavBar/NavBar';
+
+const theme = createTheme({
+  fontFamily: 'Verdana, sans-serif',
+  primaryColor: 'teal',
+  colors: {
+    'teal': [
+      '#E6FCF5',
+      '#C3FAE8',
+      '#96F2D7',
+      '#69E6C7',
+      '#45D9B5',
+      '#20C997',
+      '#12B886',
+      '#099268',
+      '#087F5B',
+      '#066649',
+    ],
+  },
+});
+
+function AppContent() {
+  const location = useLocation();
+  const showNavBar = location.pathname !== '/dashboard';
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      {showNavBar && <NavBar />}
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/contact" element={<Contact />} />
+      </Routes>
     </>
-  )
+  );
 }
 
-export default App
+function App() {
+  return (
+    <MantineProvider theme={theme}>
+      <Router>
+        <AppContent />
+      </Router>
+    </MantineProvider>
+  );
+}
+
+export default App;
