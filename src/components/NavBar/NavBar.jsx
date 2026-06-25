@@ -1,34 +1,22 @@
-
-import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { IconShieldCheck } from '@tabler/icons-react';
 import styles from './NavBar.module.css';
 
-const NavBar = () => {
+export default function NavBar() {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
 
-  const navBarClassName = isHomePage
-    ? `${styles.navBar} ${styles.homeNavBar}`
-    : styles.navBar;
-
   return (
-    <nav className={navBarClassName}>
-      <div className={styles.logo}>
-        <Link to="/">AoT Solutions</Link>
+    <nav className={`${styles.navBar} ${isHomePage ? styles.homeNavBar : ''}`}>
+      <Link to="/" className={styles.logo}>
+        <span><IconShieldCheck size={21} /></span>
+        <div>AOT <strong>SECURITY</strong><small>Workplace intelligence</small></div>
+      </Link>
+      <div className={styles.navLinks}>
+        <Link to="/">Platform</Link>
+        <Link to="/contact">Contact</Link>
+        <Link to="/login" className={styles.signIn}>Secure sign in</Link>
       </div>
-      <ul className={styles.navLinks}>
-        <li>
-          <Link to="/">Home</Link>
-        </li>
-        <li>
-          <Link to="/dashboard">Dashboard</Link>
-        </li>
-        <li>
-          <Link to="/contact">Contact</Link>
-        </li>
-      </ul>
     </nav>
   );
-};
-
-export default NavBar;
+}

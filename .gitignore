@@ -8,9 +8,38 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+.npm-cache/
 dist
 dist-ssr
 *.local
+tmp/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Runtime data and biometric evidence
+storage/
+known_faces/
+intruder_*.jpg
+*.db
+*.sqlite
+*.sqlite3
+
+# Large local datasets and model artifacts
+gender_dataset/
+*.pt
+*.yml
+!docker-compose.yml
+*.npy
+.pytest_cache/
+.coverage
+htmlcov/
+evaluation-results*.json
 
 # Editor directories and files
 .vscode/*

@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+python-multipart
+python-dotenv
+email-validator
+PyJWT>=2.9,<3.0
+pwdlib[argon2]>=0.2,<1.0
+deepface==0.0.96
+tensorflow==2.15.1
+keras==2.15.0
+tf-keras==2.15.0
+scikit-learn==1.5.2
+opencv-python==4.10.0.84
+numpy==1.26.4
+SQLAlchemy>=2.0,<3.0
+alembic>=1.13,<2.0
+psycopg[binary]>=3.1,<4.0

@@ -1,79 +1,54 @@
-
 .dashboardContainer {
-  background-color: #f8f9fa;
+  background: #f4f7f9;
   min-height: 100vh;
   padding: 2rem;
+  color: #18232d;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   margin-bottom: 2rem;
 }
 
 .mainTitle {
-  font-size: 2.5rem;
-  font-weight: 900;
-  color: #212529;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.04em;
+  color: #14252c;
 }
 
-.card {
-  background-color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.3s ease;
+.card,
+.metricCard {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #dfe7eb;
+  box-shadow: 0 8px 30px rgba(20, 37, 44, 0.05);
 }
 
-.card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+.metricCard {
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.cameraFeed {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #000;
-  color: white;
-  height: 300px;
-  border-radius: 8px;
+.metricCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 35px rgba(20, 37, 44, 0.09);
 }
 
-.personnelItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.chartContainer {
+  height: 360px;
 }
 
-.alertItem {
-  display: flex;
-  align-items: flex-start;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-bottom: 1rem;
-  border-left-width: 5px;
-  border-left-style: solid;
+.evidenceImage {
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #111;
 }
 
-.alertIcon {
-  margin-right: 1rem;
-  margin-top: 2px;
-}
-
-.alertContent {
-  flex-grow: 1;
-}
-
-.alertItem.error {
-  background-color: #fff5f5;
-  border-left-color: #ff6b6b;
-}
-
-.alertItem.success {
-  background-color: #f3f9f3;
-  border-left-color: #40c057;
-}
-
-.alertItem.warning {
-  background-color: #fff9db;
-  border-left-color: #ffc107;
+@media (max-width: 48em) {
+  .dashboardContainer { padding: 1rem; }
+  .header { align-items: flex-start; flex-direction: column; }
+  .chartContainer { height: 280px; }
 }

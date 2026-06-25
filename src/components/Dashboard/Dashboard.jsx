@@ -1,224 +1,175 @@
-
-import React, { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  Title,
+  Alert,
+  Badge,
   Button,
-  Grid,
   Card,
-  Text,
-  Group,
-  ScrollArea,
   Container,
-  Avatar,
+  Grid,
+  Group,
+  Loader,
+  Modal,
+  SimpleGrid,
+  Stack,
+  Tabs,
+  Text,
+  ThemeIcon,
+  Title,
 } from '@mantine/core';
 import {
   IconAlertTriangle,
-  IconBan,
-  IconDeviceAnalytics,
+  IconCamera,
+  IconChartBar,
   IconCheck,
-  IconExclamationCircle,
-  IconDeviceDesktop,
+  IconClock,
+  IconHistory,
+  IconShieldCheck,
+  IconUsers,
+  IconLogout,
 } from '@tabler/icons-react';
 import {
-  BarChart,
-  Bar,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
-  LineChart,
-  Line,
-  ResponsiveContainer,
 } from 'recharts';
-import { LiveCameraFeed } from './LiveCameraFeed'; // Import the new component
+import { apiRequest } from '../../api';
+import EmployeeManagement from './EmployeeManagement';
+import EventHistory from './EventHistory';
+import LiveCameraFeed from './LiveCameraFeed';
 import classes from './Dashboard.module.css';
+import { useAuth } from '../../auth-context';
 
-// Mock Data
-const alertsData = [
-  {
-    id: 1,
-    icon: <IconExclamationCircle size={24} color="#FFA500" />,
-    text: 'Behavioral Anomaly: Access granted to Dr. Jane Doe at unusual time (2 AM).',
-    time: '8:43:30 AM',
-    type: 'warning',
-  },
-  {
-    id: 2,
-    icon: <IconCheck size={24} color="#28A745" />,
-    text: 'John Smith granted access to the room.',
-    time: '8:43:35 AM',
-    type: 'success',
-  },
-  {
-    id: 3,
-    icon: <IconCheck size={24} color="#28A745" />,
-    text: 'Dr. Jane Doe granted access to the room.',
-    time: '8:43:40 AM',
-    type: 'success',
-  },
-  {
-    id: 4,
-    icon: <IconAlertTriangle size={24} color="#DC3545" />,
-    text: 'Unauthorized person detected at main entrance!',
-    time: '8:43:45 AM',
-    type: 'error',
-  },
-  {
-    id: 5,
-    icon: <IconAlertTriangle size={24} color="#DC3545" />,
-    text: 'Unauthorized person detected at main entrance!',
-    time: '8:43:50 AM',
-    type: 'error',
-  },
-];
+const emptySummary = {
+  active_employees: 0,
+  total_events: 0,
+  intruders_today: 0,
+  recognized_today: 0,
+  pending_review: 0,
+  daily_trend: [],
+  hourly_trend: [],
+};
 
-const personnelData = [
-  { name: 'Dr. Jane Doe', role: 'Surgeon', avatar: 'JD', color: '#A0D911' },
-  { name: 'John Smith', role: 'Nurse', avatar: 'JS', color: '#FFC107' },
-  { name: 'Emily White', role: 'Lab Tech', avatar: 'EW', color: '#69B1FF' },
-  { name: 'Dr. Alex Chen', role: 'Cardiologist', avatar: 'AC', color: '#B37FEB' },
-];
+function MetricCard({ label, value, color, icon }) {
+  return (
+    <Card withBorder radius="lg" padding="lg" className={classes.metricCard}>
+      <Group justify="space-between">
+        <div><Text c="dimmed" size="sm" fw={600}>{label}</Text><Text size="xl" fw={800}>{value}</Text></div>
+        <ThemeIcon color={color} variant="light" size={44} radius="md">{icon}</ThemeIcon>
+      </Group>
+    </Card>
+  );
+}
 
-const alertsPerDayData = [
-  { name: 'Mon', TotalAlerts: 12 },
-  { name: 'Tue', TotalAlerts: 19 },
-  { name: 'Wed', TotalAlerts: 3 },
-  { name: 'Thu', TotalAlerts: 5 },
-  { name: 'Fri', TotalAlerts: 2 },
-  { name: 'Sat', TotalAlerts: 9 },
-  { name: 'Sun', TotalAlerts: 4 },
-];
+export default function Dashboard() {
+  const { user, logout } = useAuth();
+  const [summary, setSummary] = useState(emptySummary);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [latestResult, setLatestResult] = useState(null);
+  const [alertImage, setAlertImage] = useState(null);
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-const alertsByHourData = [
-  { name: '12 AM', HourlyAlerts: 8 },
-  { name: '3 AM', HourlyAlerts: 6 },
-  { name: '6 AM', HourlyAlerts: 9 },
-  { name: '9 AM', HourlyAlerts: 7 },
-  { name: '12 PM', HourlyAlerts: 10 },
-  { name: '3 PM', HourlyAlerts: 8 },
-  { name: '6 PM', HourlyAlerts: 9 },
-  { name: '9 PM', HourlyAlerts: 7 },
-];
+  const loadSummary = useCallback(async () => {
+    try {
+      setSummary(await apiRequest('/api/v1/analytics/summary'));
+      setError('');
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSummaryLoading(false);
+    }
+  }, []);
 
-const Dashboard = () => {
-  const [alerts, setAlerts] = useState(alertsData);
+  useEffect(() => { loadSummary(); }, [loadSummary, refreshKey]);
+
+  const handleResult = (result) => {
+    setLatestResult(result);
+    if (['intruder', 'spoof'].includes(result?.status)) {
+      setAlertImage(result.image_base64);
+      setAlertOpen(true);
+    }
+    if (result?.event_id) setRefreshKey((value) => value + 1);
+  };
 
   return (
     <div className={classes.dashboardContainer}>
-      <Container fluid>
-        {/* Header */}
+      <Container fluid size="xl">
         <div className={classes.header}>
-          <div>
-            <Title order={1} className={classes.mainTitle}>
-              IoT Solutions Dashboard
-            </Title>
-            <Text c="dimmed">Real-time monitoring and advanced security analytics</Text>
-          </div>
-          <Group>
-            <Button color="red" radius="md" leftSection={<IconAlertTriangle size={16} />}>
-              Simulate Intruder
-            </Button>
-            <Button color="yellow" radius="md" leftSection={<IconBan size={16} />}>
-              Simulate No Coat
-            </Button>
-            <Button color="grape" radius="md" leftSection={<IconDeviceAnalytics size={16} />}>
-              Simulate Anomaly
-            </Button>
-            <Button
-              color="orange"
-              radius="md"
-              leftSection={<IconDeviceDesktop size={16} />}
-            >
-              Simulate Device
-            </Button>
-          </Group>
+          <div><Badge color="teal" variant="light" mb="xs">AOT SECURITY PLATFORM</Badge><Title order={1} className={classes.mainTitle}>Operations control center</Title><Text c="dimmed">Employee identity, evidence review, and security analytics</Text></div>
+          <Group><Badge color="green" size="lg" variant="dot">{user.full_name} · {user.role}</Badge><Badge color={summary.pending_review ? 'red' : 'gray'} size="lg">{summary.pending_review} pending reviews</Badge><Button variant="subtle" color="gray" onClick={logout} leftSection={<IconLogout size={17} />}>Sign out</Button></Group>
         </div>
 
-        {/* Main Content */}
-        <Grid gutter="xl" mt="xl">
-          {/* Left Column */}
-          <Grid.Col span={{ base: 12, lg: 8 }}>
-            <Grid gutter="xl">
-              {/* Live Camera */}
-              <Grid.Col span={12}>
-                <Card withBorder radius="lg" padding="xl" className={classes.card}>
-                  <Title order={3} mb="md">Live Camera Feed</Title>
-                  <LiveCameraFeed />
+        {error && <Alert color="red" mb="lg">Backend connection failed: {error}</Alert>}
+        {summaryLoading ? <Loader /> : (
+          <SimpleGrid cols={{ base: 1, sm: 2, lg: 5 }} mb="xl">
+            <MetricCard label="Active employees" value={summary.active_employees} color="teal" icon={<IconUsers size={24} />} />
+            <MetricCard label="Recognized today" value={summary.recognized_today} color="green" icon={<IconShieldCheck size={24} />} />
+            <MetricCard label="Intruders today" value={summary.intruders_today} color="red" icon={<IconAlertTriangle size={24} />} />
+            <MetricCard label="Pending review" value={summary.pending_review} color="orange" icon={<IconClock size={24} />} />
+            <MetricCard label="Total events" value={summary.total_events} color="blue" icon={<IconHistory size={24} />} />
+          </SimpleGrid>
+        )}
+
+        <Tabs defaultValue="overview" variant="pills" radius="md">
+          <Tabs.List mb="lg">
+            <Tabs.Tab value="overview" leftSection={<IconChartBar size={17} />}>Overview</Tabs.Tab>
+            {user.role === 'admin' && <Tabs.Tab value="employees" leftSection={<IconUsers size={17} />}>Employees</Tabs.Tab>}
+            <Tabs.Tab value="events" leftSection={<IconHistory size={17} />}>Event history</Tabs.Tab>
+          </Tabs.List>
+
+          <Tabs.Panel value="overview">
+            <Grid gutter="lg">
+              <Grid.Col span={{ base: 12, lg: 7 }}>
+                <Card withBorder radius="lg" padding="lg" className={classes.card}>
+                  <Group justify="space-between" mb="md"><div><Title order={3}>Live verification</Title><Text size="sm" c="dimmed">Capture a frame for FaceNet recognition</Text></div><ThemeIcon variant="light" size="lg"><IconCamera /></ThemeIcon></Group>
+                  {user.role === 'auditor' ? <Alert color="blue">Auditors have read-only access. Live verification requires operator permission.</Alert> : <LiveCameraFeed onResult={handleResult} />}
+                  {latestResult && (
+                    <Alert mt="md" color={latestResult.status === 'employee' ? 'teal' : latestResult.status === 'intruder' ? 'red' : 'gray'} icon={latestResult.status === 'employee' ? <IconCheck size={18} /> : <IconAlertTriangle size={18} />}>
+                      {latestResult.status === 'employee'
+                        ? `${latestResult.name} recognized at ${Math.round(latestResult.similarity * 100)}% similarity.`
+                        : latestResult.status === 'spoof'
+                          ? `Possible presentation attack detected at ${Math.round(latestResult.liveness_score * 100)}% liveness confidence.`
+                          : latestResult.status === 'intruder'
+                            ? `Unknown person detected${latestResult.alert_suppressed ? '; duplicate alert suppressed.' : '.'}`
+                          : latestResult.message || 'No face detected.'}
+                    </Alert>
+                  )}
                 </Card>
               </Grid.Col>
-
-              {/* Historical Trends */}
-              <Grid.Col span={12}>
-                <Card withBorder radius="lg" padding="xl" className={classes.card}>
-                  <Title order={3} mb="xl">Historical Trends</Title>
-                  <Grid>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
-                      <Text align="center" fw={500}>Alerts Per Day</Text>
-                      <ResponsiveContainer width="100%" height={200}>
-                        <BarChart data={alertsPerDayData}>
-                          <XAxis dataKey="name" tickLine={false} axisLine={false} />
-                          <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
-                          <Tooltip />
-                          <Bar dataKey="TotalAlerts" fill="#8884d8" />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, md: 6 }}>
-                      <Text align="center" fw={500}>Alerts by Hour</Text>
-                      <ResponsiveContainer width="100%" height={200}>
-                        <LineChart data={alertsByHourData}>
-                          <XAxis dataKey="name" tickLine={false} axisLine={false} />
-                          <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
-                          <Tooltip />
-                          <Line type="monotone" dataKey="HourlyAlerts" stroke="#FFC658" strokeWidth={2} />
-                        </LineChart>
-                      </ResponsiveContainer>
-                    </Grid.Col>
-                  </Grid>
-                </Card>
-              </Grid.Col>
-              
-              {/* Authorized Personnel */}
-              <Grid.Col span={12}>
-                <Card withBorder radius="lg" padding="xl" className={classes.card}>
-                    <Title order={3} mb="xl">Authorized Personnel</Title>
-                    <Group justify="space-around">
-                        {personnelData.map((person) => (
-                            <div key={person.name} className={classes.personnelItem}>
-                                <Avatar src={person.avatar} size={80} radius="50%" style={{ backgroundColor: person.color }}>
-                                  {person.avatar}
-                                </Avatar>
-                                <Text align="center" mt="sm" fw={500}>{person.name}</Text>
-                                <Text align="center" size="sm" c="dimmed">{person.role}</Text>
-                            </div>
-                        ))}
-                    </Group>
-                </Card>
-              </Grid.Col>
-
-            </Grid>
-          </Grid.Col>
-
-          {/* Right Column (Alerts) */}
-          <Grid.Col span={{ base: 12, lg: 4 }}>
-            <Card withBorder radius="lg" padding="xl" className={classes.card} style={{ height: '100%' }}>
-              <Title order={3} mb="md">Real-time Alerts</Title>
-              <ScrollArea style={{ height: 'calc(100vh - 220px)' }}>
-                {alerts.map((alert) => (
-                  <div key={alert.id} className={`${classes.alertItem} ${classes[alert.type]}`}>
-                     <div className={classes.alertIcon}>{alert.icon}</div>
-                    <div className={classes.alertContent}>
-                      <Text size="sm">{alert.text}</Text>
-                      <Text size="xs" c="dimmed" mt={4}>{alert.time}</Text>
-                    </div>
+              <Grid.Col span={{ base: 12, lg: 5 }}>
+                <Card withBorder radius="lg" padding="lg" h="100%" className={classes.card}>
+                  <Title order={3}>Seven-day activity</Title><Text size="sm" c="dimmed" mb="lg">Real events from the database</Text>
+                  <div className={classes.chartContainer}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={summary.daily_trend} margin={{ top: 5, right: 8, left: -20, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e9ecef" />
+                        <XAxis dataKey="label" tickFormatter={(value) => value.slice(5)} fontSize={11} />
+                        <YAxis allowDecimals={false} fontSize={11} />
+                        <Tooltip /><Legend />
+                        <Line type="monotone" dataKey="recognized" stroke="#0ca678" strokeWidth={2} />
+                        <Line type="monotone" dataKey="intruders" stroke="#fa5252" strokeWidth={2} />
+                      </LineChart>
+                    </ResponsiveContainer>
                   </div>
-                ))}
-              </ScrollArea>
-            </Card>
-          </Grid.Col>
-        </Grid>
+                </Card>
+              </Grid.Col>
+              <Grid.Col span={12}><EventHistory refreshKey={refreshKey} /></Grid.Col>
+            </Grid>
+          </Tabs.Panel>
+          {user.role === 'admin' && <Tabs.Panel value="employees"><EmployeeManagement /></Tabs.Panel>}
+          <Tabs.Panel value="events"><EventHistory refreshKey={refreshKey} /></Tabs.Panel>
+        </Tabs>
       </Container>
+
+      <Modal opened={alertOpen} onClose={() => setAlertOpen(false)} title={latestResult?.status === 'spoof' ? 'Possible spoof attempt' : 'Intruder detected'} centered size="lg">
+        <Stack><Text fw={600}>{latestResult?.status === 'spoof' ? 'A possible photo or screen replay attack was added to the review queue.' : 'An unknown face was recorded and added to the review queue.'}</Text>{alertImage && <img src={`data:image/jpeg;base64,${alertImage}`} alt="Detected security event" className={classes.evidenceImage} />}</Stack>
+      </Modal>
     </div>
   );
-};
-
-export default Dashboard;
+}

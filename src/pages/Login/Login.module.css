@@ -1,0 +1,2 @@
+.page { min-height: 100vh; display: grid; place-items: center; padding: 1rem; background: radial-gradient(circle at top left, #d3f9d8, transparent 35%), #f4f7f9; }
+.card { background: rgba(255, 255, 255, 0.96); box-shadow: 0 24px 80px rgba(20, 37, 44, 0.12); }
